@@ -23,4 +23,4 @@ jobs:
       - run: ./run-tests.sh
       - name: Check PHP formatting
         if: matrix.php-version == '8.0'
-        run: composer format:check
+        run: ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php --dry-run --diff
