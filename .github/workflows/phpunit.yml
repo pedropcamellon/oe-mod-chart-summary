@@ -1,0 +1,26 @@
+name: PHPUnit
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.0', '8.4']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          tools: composer:v2
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: ./run-tests.sh
+      - name: Check PHP formatting
+        if: matrix.php-version == '8.0'
+        run: composer format:check

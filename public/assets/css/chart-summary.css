@@ -1,0 +1,203 @@
+/**
+ * OpenEMR Patient Chart Summary dashboard
+ *
+ * @package   OpenEMR
+ * @link      http://www.open-emr.org
+ * @author    Pedro P. Camellon <pedropcamellon@gmail.com>
+ * @copyright Copyright (c) 2026 Pedro P. Camellon
+ * @license   https://github.com/openemr/openemr/blob/master/LICENSE GNU General Public License 3
+ */
+
+@import url("theme.css");
+@import url("loading-spinner.css");
+
+/* Summary Widget Styles */
+.chart-summary-widget {
+  border: 1px solid var(--chart-summary-border);
+  margin-bottom: 20px;
+  border-radius: 5px;
+  box-shadow: 0 2px 5px var(--chart-summary-shadow);
+}
+
+.chart-summary-widget .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+}
+
+.chart-summary-widget .card-header h5 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.chart-summary-widget .summary-content {
+  width: 100%;
+  border: 1px solid var(--chart-summary-border);
+  border-radius: 0.25rem;
+  background-color: var(--chart-summary-surface);
+  color: var(--chart-summary-text);
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 1rem;
+  line-height: 1.5;
+}
+
+.chart-summary-widget .summary-content h1,
+.chart-summary-widget .summary-content h2 {
+  font-size: 1.25rem;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.chart-summary-widget .summary-content h3,
+.chart-summary-widget .summary-content h4 {
+  font-size: 1.1rem;
+  margin-top: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.chart-summary-widget .summary-content ul,
+.chart-summary-widget .summary-content ol {
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.chart-summary-widget .summary-content p {
+  margin-bottom: 0.75rem;
+}
+
+.chart-summary-widget .summary-loading {
+  min-height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.chart-summary-widget .summary-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  gap: 0.75rem;
+}
+
+.chart-summary-widget .summary-controls .form-group {
+  width: 100%;
+  max-width: 28rem;
+  margin-bottom: 0;
+}
+
+.chart-summary-widget .summary-controls .form-control {
+  max-width: 100%;
+}
+
+.chart-summary-widget .summary-controls .button-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chart-summary-widget .summary-metadata {
+  width: 100%;
+}
+
+.chart-summary-widget .card-body {
+  padding: 15px;
+  position: relative;
+  min-height: 100px;
+}
+
+.chart-summary-widget .summary-error {
+  padding: 15px;
+  text-align: center;
+}
+
+.chart-summary-widget .summary-placeholder {
+  color: var(--chart-summary-muted);
+  font-style: italic;
+  text-align: center;
+  padding: 20px 0;
+}
+
+.chart-summary-widget .summary-text {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+.chart-summary-widget .summary-text.expanded {
+  max-height: none;
+}
+
+.chart-summary-widget .summary-text p {
+  margin-bottom: 10px;
+}
+
+.chart-summary-widget .summary-footer {
+  border-top: 1px solid var(--chart-summary-border);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+
+.chart-summary-widget .summary-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.chart-summary-widget .summary-timestamp {
+  font-size: 12px;
+  color: var(--chart-summary-muted);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .chart-summary-widget .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .chart-summary-widget .summary-footer {
+    flex-direction: column;
+  }
+
+  .chart-summary-widget .summary-actions {
+    margin-top: 10px;
+  }
+}
+
+/* Alert Styles */
+.chart-alert {
+  padding: 0.75rem 1.25rem;
+  margin-bottom: 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+}
+
+.chart-alert-success {
+  color: var(--chart-summary-success-text);
+  background-color: var(--chart-summary-success-background);
+  border-color: var(--chart-summary-success-border);
+}
+
+.chart-alert-danger {
+  color: var(--chart-summary-danger-text);
+  background-color: var(--chart-summary-danger-background);
+  border-color: var(--chart-summary-danger-border);
+}
+
+.chart-alert-warning {
+  color: var(--chart-summary-warning-text);
+  background-color: var(--chart-summary-warning-background);
+  border-color: var(--chart-summary-warning-border);
+}
+
+.chart-alert-info {
+  color: var(--chart-summary-info-text);
+  background-color: var(--chart-summary-info-background);
+  border-color: var(--chart-summary-info-border);
+}

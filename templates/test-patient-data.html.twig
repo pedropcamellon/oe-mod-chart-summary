@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PatientDataService Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1, h2 { color: #333; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 5px; overflow: auto; }
+        .form-section { border: 1px solid #ddd; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { color: green; }
+        .error { color: red; }
+        label { display: block; margin: 10px 0 5px; font-weight: bold; }
+        input, button { padding: 8px; margin-bottom: 10px; }
+        button { background: #0073aa; color: white; border: none; cursor: pointer; }
+        button:hover { background: #005177; }
+    </style>
+</head>
+<body>
+    <h1>PatientDataService Test</h1>
+
+    <form method="get">
+        <label for="pid">Enter Patient ID:</label>
+        <input type="text" id="pid" name="pid" value="{{ pid|default('')|e }}">
+        <label for="timeframe">Select timeframe:</label>
+        <select id="timeframe" name="timeframe" required>
+            <option value="">Select a timeframe</option>
+            {% for value, label in {'3 months': 'Last 3 Months', '6 months': 'Last 6 Months', '1 year': 'Last 1 Year', '2 years': 'Last 2 Years', '5 years': 'Last 5 Years', 'all': 'All Available Data'} %}
+                <option value="{{ value|e }}"{% if timeframe == value %} selected{% endif %}>{{ label|e }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Test Patient Data</button>
+    </form>
+
+    {% if pid %}
+        <h2>Testing PatientDataService for Patient ID: {{ pid|e }}</h2>
+
+        {% if errorMessage is not null %}
+            <h3 class="error">ERROR: {{ errorMessage|e }}</h3>
+            <pre>{{ errorTrace|e }}</pre>
+        {% else %}
+            <p>Execution time: {{ executionTime|number_format(4) }} seconds</p>
+
+            {% if patientData.demographics is defined and patientData.demographics %}
+                <h3 class="success">Patient Demographics Found</h3>
+                <div class="form-section">
+                    <h4>Patient Information</h4>
+
+                    {% if patientData.demographics.patient_name is defined %}
+                        <p><strong>Name:</strong> {{ patientData.demographics.patient_name|e }}</p>
+                    {% endif %}
+
+                    {% if patientData.demographics.age is defined %}
+                        <p><strong>Age:</strong> {{ patientData.demographics.age|e }} years</p>
+                    {% endif %}
+
+                    {% if patientData.demographics.DOB is defined %}
+                        <p><strong>Date of Birth:</strong> {{ patientData.demographics.DOB|e }}</p>
+                    {% endif %}
+
+                    {% if patientData.demographics.sex is defined %}
+                        <p><strong>Sex:</strong> {{ patientData.demographics.sex|e }}</p>
+                    {% endif %}
+
+                    {% for field, label in demoFields %}
+                        {% if attribute(patientData.demographics, field) is defined and attribute(patientData.demographics, field) %}
+                            <p><strong>{{ label|e }}:</strong> {{ attribute(patientData.demographics, field)|e }}</p>
+                        {% endif %}
+                    {% endfor %}
+
+                    <details>
+                        <summary>Additional Demographics Data</summary>
+                        <pre>{% for field, value in patientData.demographics %}{% if field not in ['patient_name', 'age', 'DOB', 'sex', 'ethnicity', 'race', 'language', 'marital_status'] %}{{ field|e }}: {{ value|e }}
+{% endif %}{% endfor %}</pre>
+                    </details>
+                </div>
+            {% else %}
+                <h3 class="error">No demographics found for this patient.</h3>
+            {% endif %}
+
+            {% if patientData.encounters is defined %}
+                <h3 class="success">Found {{ patientData.encounters|length }} form entries</h3>
+
+                {% for form in patientData.encounters %}
+                    <div class="form-section">
+                        <h4>Form #{{ loop.index }}: {{ form.form_name|default('Unknown')|e }}</h4>
+                        <p>Form Type: {{ form.form_dir|default('Unknown')|e }}</p>
+                        <p>Date: {{ form.date|default('Unknown')|e }}</p>
+
+                        {% if form.content is defined and form.content %}
+                            <p>Content Type: {{ form.content.type|default('Unknown')|e }}</p>
+
+                            {% if form.content.data is defined and form.content.data %}
+                                <p>Data Fields: {{ form.content.data|length }}</p>
+                                <pre>{% for field, value in form.content.data %}{{ field|e }}: {% if value|length > 100 %}{{ value|slice(0, 100)|e }}...{% else %}{{ value|e }}{% endif %}
+{% endfor %}</pre>
+                            {% else %}
+                                <p>No data fields present</p>
+                            {% endif %}
+                        {% else %}
+                            <p>No content available</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <h3>No encounters found for this patient.</h3>
+            {% endif %}
+
+            {% for section in ['allergies', 'medications', 'problems', 'immunizations', 'labs', 'vitals', 'social_history'] %}
+                {% if attribute(patientData, section) is defined %}
+                    <h3>{{ section|capitalize|e }}: {{ attribute(patientData, section)|length }} entries</h3>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endif %}
+</body>
+</html>

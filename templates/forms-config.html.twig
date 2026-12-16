@@ -1,0 +1,161 @@
+{% extends "base.html.twig" %}
+
+{% block title %}{{ "Data Forms Selector"|xlt }}{% endblock %}
+
+{% block header %}{{ "Data Forms Selector"|xlt }}{% endblock %}
+
+{% block breadcrumbs %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        {% if message == 'saved' %}
+        <div class="alert alert-success">
+            {{ "Configuration saved successfully."|xlt }}
+        </div>
+        {% endif %}
+        
+        {% if error %}
+        <div class="alert alert-danger">
+            {{ "An error occurred. Please try again."|xlt }}
+        </div>
+        {% endif %}
+        
+        <div class="card">
+            <div class="card-header bg-primary text-light">
+                <h4>{{ "Forms Discovery & Selection"|xlt }}</h4>
+            </div>
+            <div class="card-body">
+                <form id="forms-config-form" method="post" action="{{ webroot }}/interface/modules/custom_modules/oe-module-chart-summary/public/index.php?action=save-forms-config">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <div class="form-group">
+                        <h5>{{ "Registered Forms"|xlt }}</h5>
+                        <p class="text-muted">{{ "Select which form types should be included in patient summaries."|xlt }}</p>
+
+                        <div id="registered_forms_container">
+                            <div class="text-muted fst-italic">{{ "Loading registered forms..."|xlt }}</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-4">
+                        <h5>{{ "Layout-Based Forms (LBF)"|xlt }}</h5>
+                        <p class="text-muted">{{ "Select which Layout-Based Forms should be included."|xlt }}</p>
+
+                        <div class="mt-3" id="lbf_specific_forms">
+                            <div class="text-muted fst-italic">{{ "Loading available forms..."|xlt }}</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-4">
+                        <h5>{{ "Data Field Options"|xlt }}</h5>
+
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="1" id="option_exclude_empty" name="options[exclude_empty]" {% if excludeEmpty %}checked{% endif %}>
+                            <label class="form-check-label" for="option_exclude_empty">{{ "Exclude empty/zero fields"|xlt }}</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-4 text-center">
+                        <button type="submit" class="btn btn-primary">{{ "Save Configuration"|xlt }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Store selected forms from PHP
+var selectedForms = {{ selectedForms|json_encode|raw }};
+
+$(document).ready(function() {
+    // Load available LBF forms
+    $.ajax({
+        url: '{{ webroot }}/interface/modules/custom_modules/oe-module-chart-summary/public/index.php?action=get-lbf-forms',
+        type: 'GET',
+        dataType: 'json',
+        data: {
+            csrf_token: '{{ csrf_token }}'
+        },
+        success: function(response) {
+            if(response && response.length > 0) {
+                const container = $('#lbf_specific_forms');
+                container.empty();
+
+                response.forEach(function(form) {
+                    const div = $('<div class="form-check">');
+                    const input = $('<input class="form-check-input" type="checkbox">')
+                        .attr('id', 'lbf_form_' + form.form_id)
+                        .attr('name', 'lbf[forms][]')
+                        .attr('value', form.form_id);
+                        
+                    // Check if this form is selected
+                    if (selectedForms.lbf && selectedForms.lbf.includes(form.form_id)) {
+                        input.prop('checked', true);
+                    }
+
+                    const label = $('<label class="form-check-label">')
+                        .attr('for', 'lbf_form_' + form.form_id)
+                        .text(form.form_name);
+
+                    div.append(input).append(label);
+                    container.append(div);
+                });
+            } else {
+                $('#lbf_specific_forms').html('<div class="text-muted">' + {{ "No Layout-Based Forms available"|xlt|js_escape }} + '</div>');
+            }
+        },
+        error: function() {
+            ChartSummaryRequest.logFailure();
+            $('#lbf_specific_forms').text(ChartSummaryRequest.genericErrorMessage);
+        }
+    });
+
+    // Load registered forms
+    $.ajax({
+        url: '{{ webroot }}/interface/modules/custom_modules/oe-module-chart-summary/public/index.php?action=get-registered-forms',
+        type: 'GET',
+        dataType: 'json',
+        data: {
+            csrf_token: '{{ csrf_token }}'
+        },
+        success: function(response) {
+            if(response && response.length > 0) {
+                const container = $('#registered_forms_container');
+                container.empty();
+
+                response.forEach(function(form) {
+                    const div = $('<div class="form-check">');
+                    const input = $('<input class="form-check-input" type="checkbox">')
+                        .attr('id', 'form_' + form.directory)
+                        .attr('name', 'forms[' + form.directory + ']')
+                        .attr('value', '1');
+                        
+                    // Check if this form is selected
+                    if (selectedForms.registered && selectedForms.registered.includes(form.directory)) {
+                        input.prop('checked', true);
+                    }
+
+                    const label = $('<label class="form-check-label">')
+                        .attr('for', 'form_' + form.directory)
+                        .text(form.name);
+
+                    div.append(input).append(label);
+                    container.append(div);
+                });
+            } else {
+                $('#registered_forms_container').html('<div class="text-muted">' + {{ "No registered forms available"|xlt|js_escape }} + '</div>');
+            }
+        },
+        error: function() {
+            ChartSummaryRequest.logFailure();
+            $('#registered_forms_container').text(ChartSummaryRequest.genericErrorMessage);
+        }
+    });
+});
+</script>
+{% endblock %}

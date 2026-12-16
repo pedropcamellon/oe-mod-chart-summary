@@ -1,0 +1,79 @@
+<?php
+
+namespace {
+    /**
+     * @param string $sql
+     * @param array<int|string, mixed> $binds
+     * @return array<string, mixed>|false
+     */
+    function sqlQuery($sql, $binds = array())
+    {
+    }
+
+    /**
+     * @param string $sql
+     * @param array<int|string, mixed> $binds
+     * @return mixed
+     */
+    function sqlStatement($sql, $binds = array())
+    {
+    }
+
+    /**
+     * @param string $sql
+     * @param array<int|string, mixed> $binds
+     * @return mixed
+     */
+    function sqlStatementThrowException($sql, $binds = array())
+    {
+    }
+
+    /**
+     * @param mixed $result
+     * @return array<string, mixed>|false
+     */
+    function sqlFetchArray($result)
+    {
+    }
+
+    /**
+     * @param string $tableName
+     * @return string
+     */
+    function escape_table_name($tableName)
+    {
+    }
+
+    /**
+     * @param string $value
+     * @return string
+     */
+    function add_escape_custom($value)
+    {
+    }
+
+    /**
+     * @param string $text
+     * @return string
+     */
+    function xlt($text)
+    {
+    }
+
+    /**
+     * @param string $text
+     * @return string
+     */
+    function xl($text)
+    {
+    }
+
+    /**
+     * @return int|string
+     */
+    function sqlLastID()
+    {
+    }
+}
+
+

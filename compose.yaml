@@ -1,0 +1,151 @@
+services:
+  mysql:
+    image: mariadb:10.11
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASS:-root}
+      MYSQL_DATABASE: openemr
+      MYSQL_USER: ${MYSQL_USER:-openemr}
+      MYSQL_PASSWORD: ${MYSQL_PASS:-openemr}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  composer:
+    image: composer:2
+    working_dir: /app
+    command: ["install", "--no-interaction", "--prefer-dist", "--no-dev"]
+    environment:
+      COMPOSER_CACHE_DIR: /composer-cache
+    volumes:
+      - .:/app
+      - composer_cache:/composer-cache
+
+  openemr:
+    image: openemr/openemr:${OPENEMR_TAG:-7.0.0}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      composer:
+        condition: service_completed_successfully
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        find /var/www/localhost/htdocs/openemr/interface/modules/custom_modules/oe-module-chart-summary
+        -mindepth 1 -maxdepth 1 -exec rm -rf {} + &&
+        cp -a /module-source/.
+        /var/www/localhost/htdocs/openemr/interface/modules/custom_modules/oe-module-chart-summary/ &&
+        chown -R apache:root
+        /var/www/localhost/htdocs/openemr/interface/modules/custom_modules/oe-module-chart-summary &&
+        exec ./openemr.sh
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_ROOT_PASS: ${MYSQL_ROOT_PASS:-root}
+      MYSQL_USER: ${MYSQL_USER:-openemr}
+      MYSQL_PASS: ${MYSQL_PASS:-openemr}
+      OE_USER: ${OE_USER:-admin}
+      OE_PASS: ${OE_PASS:-pass}
+    ports:
+      - "8300:80"
+      - "9300:443"
+    volumes:
+      # OpenEMR locks its tree to 400/500 during setup; copy the read-only checkout into a volume.
+      - .:/module-source:ro
+      - module_runtime:/var/www/localhost/htdocs/openemr/interface/modules/custom_modules/oe-module-chart-summary
+      - openemr_sites:/var/www/localhost/htdocs/openemr/sites
+      - openemr_logs:/var/log
+
+  tests:
+    profiles: ["test"]
+    build:
+      context: .
+      target: test
+    depends_on:
+      test-composer:
+        condition: service_completed_successfully
+    working_dir: /app
+    volumes:
+      - .:/app
+      - test_vendor:/app/vendor
+
+  tests-php80:
+    profiles: ["test"]
+    build:
+      context: .
+      target: test
+      args:
+        PHP_VERSION: "8.0"
+    depends_on:
+      test-composer:
+        condition: service_completed_successfully
+    working_dir: /app
+    volumes:
+      - .:/app
+      - test_vendor:/app/vendor
+
+  test-composer:
+    image: composer:2
+    profiles: ["test"]
+    working_dir: /app
+    command: ["install", "--no-interaction", "--prefer-dist"]
+    environment:
+      COMPOSER_CACHE_DIR: /composer-cache
+    volumes:
+      - .:/app
+      - composer_cache:/composer-cache
+      - test_vendor:/app/vendor
+
+  ollama:
+    image: ollama/ollama:0.40.23-rc0
+    profiles: ["local-llm"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+
+  vllm:
+    image: vllm/vllm-openai:v0.8.5
+    profiles: ["vllm"]
+    entrypoint: ["/bin/sh", "-c"]
+    command: >-
+      if [ -n "$$VLLM_API_KEY" ]; then
+        exec vllm serve "$$VLLM_MODEL" --api-key "$$VLLM_API_KEY" --max-model-len "$$VLLM_MAX_MODEL_LEN";
+      else
+        exec vllm serve "$$VLLM_MODEL" --max-model-len "$$VLLM_MAX_MODEL_LEN";
+      fi
+    environment:
+      VLLM_MODEL: ${VLLM_MODEL:-Qwen/Qwen2.5-7B-Instruct}
+      VLLM_API_KEY: ${VLLM_API_KEY:-}
+      VLLM_MAX_MODEL_LEN: ${VLLM_MAX_MODEL_LEN:-16384}
+      HF_TOKEN: ${HF_TOKEN:-}
+      HF_HOME: /root/.cache/huggingface
+    ports:
+      - "8000:8000"
+    volumes:
+      - huggingface_cache:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  mysql_data:
+    name: ${COMPOSE_PROJECT_NAME:-oe-mod-chart-summary}${OPENEMR_TAG:+_${OPENEMR_TAG}}_mysql_data
+  composer_cache:
+  openemr_sites:
+    name: ${COMPOSE_PROJECT_NAME:-oe-mod-chart-summary}${OPENEMR_TAG:+_${OPENEMR_TAG}}_openemr_sites
+  openemr_logs:
+    name: ${COMPOSE_PROJECT_NAME:-oe-mod-chart-summary}${OPENEMR_TAG:+_${OPENEMR_TAG}}_openemr_logs
+  module_runtime:
+    name: ${COMPOSE_PROJECT_NAME:-oe-mod-chart-summary}${OPENEMR_TAG:+_${OPENEMR_TAG}}_module_runtime
+  test_vendor:
+  ollama_models:
+  huggingface_cache:

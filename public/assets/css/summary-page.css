@@ -1,0 +1,37 @@
+.chart-summary-page .summary-content {
+  color: var(--chart-summary-text);
+  line-height: 1.6;
+}
+
+.chart-summary-page .summary-content h1,
+.chart-summary-page .summary-content h2,
+.chart-summary-page .summary-content h3,
+.chart-summary-page .summary-content h4,
+.chart-summary-page .summary-content h5,
+.chart-summary-page .summary-content h6 {
+  color: var(--chart-summary-heading);
+  margin: 1.25rem 0 0.5rem;
+}
+
+.chart-summary-page .summary-content h1,
+.chart-summary-page .summary-content h2,
+.chart-summary-page .summary-content h3 {
+  border-bottom: 2px solid var(--chart-summary-primary);
+  padding-bottom: 0.35rem;
+}
+
+.chart-summary-page .summary-content p,
+.chart-summary-page .summary-content ul,
+.chart-summary-page .summary-content ol {
+  margin-bottom: 0.75rem;
+}
+
+.chart-summary-page .summary-content ul,
+.chart-summary-page .summary-content ol {
+  padding-left: 1.5rem;
+}
+
+.chart-summary-page .summary-content strong {
+  color: var(--chart-summary-heading);
+  font-weight: 600;
+}

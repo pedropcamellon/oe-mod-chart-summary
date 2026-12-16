@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>{% block title %}{{ "Patient Chart Summary"|xlt }}{% endblock %}</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <!-- OpenEMR CSS -->
+        <link rel="stylesheet" href="{{ webRoot }}/public/themes/style_light.css">
+        <link rel="stylesheet" href="{{ webRoot }}/public/assets/jquery-ui/jquery-ui.min.css">
+        <!-- Module CSS -->
+        <link rel="stylesheet" href="{{ webRoot }}/interface/modules/custom_modules/oe-module-chart-summary/public/assets/css/chart-summary.css">
+
+        <!-- OpenEMR JS -->
+        <script src="{{ webRoot }}/public/assets/jquery/dist/jquery.min.js"></script>
+        <script src="{{ webRoot }}/public/assets/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="{{ webRoot }}/public/assets/jquery-ui/jquery-ui.min.js"></script>
+        <script src="{{ webRoot }}/interface/modules/custom_modules/oe-module-chart-summary/public/assets/js/chart-summary-request.js"></script>
+
+        {% block head %}{% endblock %}
+    </head>
+    <body class="{% block body_class %}{% endblock %}">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <h2 class="title">{% block header %}{{ "Patient Chart Summary"|xlt }}{% endblock %}</h2>
+                    <div class="mb-3">
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="{{ webRoot }}/interface/modules/custom_modules/oe-module-chart-summary/public/index.php">{{ "Home"|xlt }}</a></li>
+                                {% block breadcrumbs %}{% endblock %}
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            {% if messages is defined and messages|length > 0 %}
+                <div class="row">
+                    <div class="col-12">
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.type }} alert-dismissible fade show" role="alert">
+                                {{ message.text|xlt }}
+                                <button type="button" class="close" data-dismiss="alert" aria-label="{{ "Close"|xlt }}">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+
+        {% block scripts %}{% endblock %}
+    </body>
+</html>

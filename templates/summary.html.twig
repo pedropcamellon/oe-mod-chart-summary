@@ -1,0 +1,112 @@
+{#
+ # OpenEMR Patient Chart Summary - Summary Page
+ #
+ # @package   OpenEMR
+ # @link      http://www.open-emr.org
+ # @author    Pedro P. Camellon <pedropcamellon@gmail.com>
+ # @copyright Copyright (c) 2026 Pedro P. Camellon
+ # @license   https://github.com/openemr/openemr/blob/master/LICENSE GNU General Public License 3
+ #}
+
+{% extends "base.html.twig" %}
+
+{% block title %}{{ "Patient Chart Summary"|xlt }}{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ assetPath }}/css/summary-page.css">
+{% endblock %}
+
+{% block header %}{{ "Patient Chart Summary"|xlt }}{% endblock %}
+
+{% block breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">{{ "Summary"|xlt }}</li>
+{% endblock %}
+
+{% block content %}
+    <div class="chart-summary-page" id="chart-summary-summary-widget"
+         data-pid="{{ pid|e('html_attr') }}"
+         data-generate-url="{{ generateSummaryUrl|e('html_attr') }}"
+         data-csrf-token="{{ csrfToken|e('html_attr') }}"
+         data-timeframe-error="{{ 'Select a timeframe before generating a summary.'|xlt|e('html_attr') }}">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">{{ "Summary"|xlt }}</h4>
+                <a href="{{ configUrl|e('html_attr') }}" class="btn btn-sm btn-light">
+                    {{ "Configuration"|xlt }}
+                </a>
+            </div>
+
+            <div class="card-body">
+                {% if not isConfigured %}
+                    <div class="alert alert-warning">
+                        {{ "This module is not configured. Please"|xlt }}
+                        <a href="{{ configUrl|e('html_attr') }}" class="alert-link">{{ "configure the module"|xlt }}</a>
+                        {{ "to enable patient summaries."|xlt }}
+                    </div>
+                {% else %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h5>{{ "Patient Information"|xlt }}</h5>
+                            <table class="table table-sm">
+                                <tr><th>{{ "Name:"|xlt }}</th><td>{{ patientName }}</td></tr>
+                                <tr><th>{{ "DOB:"|xlt }}</th><td>{{ patientDob }}</td></tr>
+                                <tr><th>{{ "Gender:"|xlt }}</th><td>{{ patientGender }}</td></tr>
+                                <tr><th>{{ "MRN:"|xlt }}</th><td>{{ patientId }}</td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>{{ "Summary Information"|xlt }}</h5>
+                            <table class="table table-sm">
+                                <tr>
+                                    <th>{{ "Generated:"|xlt }}</th>
+                                    <td class="summary-timestamp">{{ summaryTimestamp|default("N/A") }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    {% if summary is not empty %}
+                        <div class="summary-content">{{ summary|raw }}</div>
+                        <div class="text-muted small mt-2">
+                            {{ "Last updated:"|xlt }}
+                            <span class="summary-timestamp">{{ summaryTimestamp|default("just now") }}</span>
+                        </div>
+                    {% else %}
+                        <p class="summary-placeholder">{{ "No summary available for this patient yet."|xlt }}</p>
+                        <div class="summary-content d-none"></div>
+                    {% endif %}
+
+                    <div class="summary-controls mt-4">
+                            <div class="form-group">
+                                <label for="summary-timeframe" class="form-label">{{ "Select Timeframe"|xlt }}</label>
+                                <select class="form-control w-auto d-inline-block" id="summary-timeframe" name="timeframe">
+                                    <option value="" selected>{{ "Select a timeframe"|xlt }}</option>
+                                    <option value="3 months">{{ "Last 3 Months"|xlt }}</option>
+                                    <option value="6 months">{{ "Last 6 Months"|xlt }}</option>
+                                    <option value="1 year">{{ "Last 1 Year"|xlt }}</option>
+                                    <option value="2 years">{{ "Last 2 Years"|xlt }}</option>
+                                    <option value="all">{{ "All Available Data"|xlt }}</option>
+                                </select>
+                            </div>
+                            <button type="button" class="btn btn-primary generate-summary-btn">
+                                {{ summary is not empty ? "Refresh Summary"|xlt : "Generate Summary"|xlt }}
+                            </button>
+                            <div class="summary-status mt-3 d-none" role="status" aria-live="polite">
+                                <div class="spinner-border text-primary mr-3" role="status">
+                                    <span class="sr-only">{{ "Loading..."|xlt }}</span>
+                                </div>
+                                {{ "Generating patient summary..."|xlt }}
+                            </div>
+                            <div class="summary-error alert alert-danger mt-3 d-none" role="alert"></div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ assetPath }}/js/chart-summary.js"></script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{
+  "folders": [
+    {
+      "name": "oe-mod-chart-summary",
+      "path": "."
+    },
+    {
+      "path": "../openemrmyproj"
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/.phpunit.cache/**": true
+    },
+    "search.exclude": {
+      "**/vendor/**": true,
+      "**/.phpunit.cache/**": true
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "bmewburn.vscode-intelephense-client",
+      "mblode.twig-language-2",
+      "xdebug.php-debug"
+    ]
+  }
+}
